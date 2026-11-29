@@ -1,0 +1,75 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Telangana Education Map</title>
+<link rel=stylesheet href=https://unpkg.com/leaflet@1.9.4/dist/leaflet.css>
+<link rel=stylesheet href=https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#6b7280;--line:#e5e7eb;--acc:#4f46e5;--hov:#f3f4f6}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--fg:#e8eaed;--mut:#9aa0a6;--line:#2a2e37;--hov:#1b1f27}}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:14px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+#m{position:absolute;inset:0 0 0 400px;background:#e8eaed}
+#side{position:absolute;left:0;top:0;bottom:0;width:400px;background:var(--bg);z-index:1000;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+#top{padding:16px 16px 10px}h1{font-size:18px;margin:0 0 10px}h1 small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px}
+#q{width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--bg);color:var(--fg);outline:none;transition:.2s}#q:focus{border-color:var(--acc);box-shadow:0 0 0 3px #4f46e533}
+#bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#bar button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:20px;padding:5px 12px;cursor:pointer;font:inherit;font-size:12px;display:flex;align-items:center;gap:6px;transition:.15s}
+#bar button:hover{background:var(--hov)}#bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}#bar i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#sel{margin-top:8px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+#cnt{padding:8px 16px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}#cnt b{color:var(--fg)}
+#list{overflow:auto;flex:1}.it{padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:12px;align-items:center;transition:.12s}.it:hover{background:var(--hov)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.it b{display:block;font-weight:600}.it span{color:var(--mut);font-size:12px}
+.it img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+#card{position:absolute;z-index:1100;left:416px;top:16px;width:320px;background:var(--bg);border-radius:16px;box-shadow:0 8px 30px #0004;overflow:hidden;transform:translateY(-12px);opacity:0;pointer-events:none;transition:.25s}
+#card.show{transform:none;opacity:1;pointer-events:auto}#card .ph{height:150px;background:linear-gradient(135deg,var(--c),#0003);display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}#card .ph img{width:100%;height:100%;object-fit:cover}
+#card .bd{padding:14px 16px 16px}#card h2{margin:0 0 2px;font-size:17px}#card .tg{color:var(--mut);font-size:12px;margin-bottom:10px}
+#card .r{padding:4px 0;font-size:13px;word-break:break-word}#card .r a{color:#818cf8}#card .r span{color:var(--mut);display:inline-block;width:64px}
+#card .go{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#card a.b{flex:1;text-align:center;padding:9px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:13px}#card a.b.g{background:var(--hov);color:var(--fg)}
+#x{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;border:0;background:#0006;color:#fff;cursor:pointer;font-size:16px}
+.tip{font:13px Inter,system-ui,sans-serif;max-width:230px;white-space:normal}.tip img{width:220px;height:110px;object-fit:cover;display:block;margin-bottom:5px;border-radius:8px}
+.leaflet-tooltip{border-radius:10px;border:0;box-shadow:0 4px 16px #0003;padding:8px}
+.cl{border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px #0004;transition:transform .15s}.cl:hover{transform:scale(1.15)}
+.pin{border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 6px #0006;transition:transform .15s}.pin:hover{transform:scale(1.35)}
+#sheetbtn{position:absolute;z-index:1000;right:130px;top:14px;padding:9px 16px;border-radius:24px;background:var(--bg);color:var(--fg);box-shadow:0 2px 10px #0003;text-decoration:none;font:600 13px Inter,system-ui,sans-serif}#hyd{position:absolute;z-index:1000;right:14px;top:14px;padding:9px 16px;border:0;border-radius:24px;background:var(--bg);color:var(--fg);box-shadow:0 2px 10px #0003;cursor:pointer;font:600 13px Inter,system-ui,sans-serif}
+@media(max-width:760px){#side{width:100%;height:42%;top:auto;border-top:1px solid var(--line)}#m{inset:0 0 42% 0}#card{left:10px;right:10px;width:auto;top:10px}}
+</style>
+<div id=side><div id=top><h1>Telangana Education Map<small id=sub></small></h1><input id=q placeholder="Search institution name...">
+<div id=bar></div><select id=sel><option value="">All districts</option></select></div>
+<div id=cnt></div><div id=list></div></div>
+<div id=m></div><button id=hyd>Hyderabad</button><a id=sheetbtn target=_blank>Open spreadsheet</a>
+<div id=card><button id=x>×</button><div class=ph id=cph></div><div class=bd id=cbd></div></div>
+<script src=https://unpkg.com/leaflet@1.9.4/dist/leaflet.js></script>
+<script src=https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js></script>
+<script>
+const COL={school:'#4f46e5',college:'#0ea5e9',university:'#e11d48',kindergarten:'#f59e0b',other:'#10b981'},LBL={school:'Schools',college:'Colleges',university:'Universities',kindergarten:'Kindergartens',other:'Coaching & other'};
+const SHEET='https://docs.google.com/spreadsheets/d/1fGK8YEy-aM_CgPIPzD5nBmPBDcRvTkh3wNTQndOpPzA/edit';const D=__DATA__;D.forEach((d,i)=>d.row=i+2);D.forEach(d=>{d.k=COL[d.type]&&d.type!=='other'?d.type:'other'});
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const m=L.map('m',{zoomControl:false,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:100,wheelDebounceTime:20}).setView([17.9,79.1],7.4);
+L.control.zoom({position:'bottomright'}).addTo(m);
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const mk_=(p,o)=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri · Data © OpenStreetMap contributors',maxZoom:19,keepBuffer:6,...o});
+const street=mk_('World_Street_Map').addTo(m),light=mk_('Canvas/World_Light_Gray_Base',{maxZoom:16}),sat=mk_('World_Imagery');
+L.control.layers({'Street':street,'Light':light,'Satellite':sat},null,{position:'bottomright'}).addTo(m);
+const cl=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,animate:true,showCoverageOnHover:false,
+ iconCreateFunction:c=>{const n=c.getChildCount(),s=n<10?34:n<100?42:n<500?52:64;return L.divIcon({html:`<div class=cl style="width:${s}px;height:${s}px;background:${n<10?'#6366f1':n<100?'#8b5cf6':n<500?'#d946ef':'#e11d48'}">${n}</div>`,className:'',iconSize:[s,s]})}}).addTo(m);
+let T='',F='',DI='';const mk=new Map();
+D.forEach(d=>{const x=L.marker([d.lat,d.lon],{icon:L.divIcon({className:'',html:`<div class=pin style="width:18px;height:18px;background:${COL[d.k]}"></div>`,iconSize:[18,18]})})
+ .bindTooltip(`<div class=tip>${d.image?`<img src="${esc(d.image)}">`:''}<b>${esc(d.name)}</b><br>${esc(d.district)} · ${LBL[d.k]}${d.phone?'<br>'+esc(d.phone):''}</div>`,{direction:'top',offset:[0,-10]});
+ x.on('click',()=>show(d));mk.set(d,x)});
+function show(d){const c=COL[d.k];card.style.setProperty('--c',c);cph.innerHTML=d.image?`<img src="${esc(d.image)}" onerror="this.remove()">`:'🎓';
+ const r=(k,v,l)=>v?`<div class=r><span>${k}</span>${l?`<a target=_blank href="${esc(v)}">${esc(v)}</a>`:esc(v)}</div>`:'';
+ cbd.innerHTML=`<h2>${esc(d.name)}</h2><div class=tg>${LBL[d.k]} · ${esc(d.district)} district</div>${r('Area',d.city)}${r('Phone',d.phone)}${r('Email',d.email)}${r('Website',d.website,1)}${r('Coords',d.lat+', '+d.lon)}
+ <div class=go><a class=b target=_blank href="${esc(d.gmaps)}">Reviews &amp; photos</a><a class="b g" target=_blank href="${SHEET}#gid=0&range=A${d.row}">View in spreadsheet</a><a class="b g" target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}">Directions</a></div>`;card.classList.add('show')}
+x.onclick=()=>card.classList.remove('show');
+function pass(d){return d.name.toLowerCase().includes(F)&&(!T||d.k===T)&&(!DI||d.district===DI)}
+function draw(fit){const v=D.filter(pass);cl.clearLayers();cl.addLayers(v.map(d=>mk.get(d)));if(fit&&v.length)m.flyToBounds(L.latLngBounds(v.map(d=>[d.lat,d.lon])).pad(.1),{duration:1.2});list_()}
+let tm;function list_(){clearTimeout(tm);tm=setTimeout(()=>{const b=m.getBounds(),all=D.filter(pass),v=all.filter(d=>b.contains([d.lat,d.lon]));
+ cnt.innerHTML=`<span><b>${v.length}</b> in view</span><span>${all.length} total · zoom ${m.getZoom().toFixed(1)}</span>`;
+ v.sort((a,b)=>(!!b.image-!!a.image)||(!!b.phone-!!a.phone));list.innerHTML='';
+ v.slice(0,200).forEach(d=>{const e=document.createElement('div');e.className='it';e.innerHTML=`${d.image?`<img src="${esc(d.image)}" onerror="this.outerHTML='<i class=dot style=background:${COL[d.k]}></i>'">`:`<i class=dot style="background:${COL[d.k]}"></i>`}<div><b>${esc(d.name)}</b><span>${LBL[d.k]} · ${esc(d.district)}</span></div>`;
+  e.onclick=()=>{m.flyTo([d.lat,d.lon],Math.max(m.getZoom(),16.5),{duration:1.1});show(d)};e.onmouseenter=()=>mk.get(d).openTooltip&&0;list.appendChild(e)});
+ if(v.length>200){const e=document.createElement('div');e.className='it';e.innerHTML='<span>Zoom in to see the other '+(v.length-200)+'</span>';list.appendChild(e)}},120)}
+m.on('moveend',list_);
+bar.innerHTML=['',...Object.keys(LBL)].map(k=>`<button data-t="${k}" class="${k?'':'on'}">${k?`<i style="background:${COL[k]}"></i>${LBL[k]}`:'All'}</button>`).join('');
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;[...bar.children].forEach(c=>c.classList.toggle('on',c===b));draw(1)};
+[...new Set(D.map(d=>d.district))].sort().forEach(n=>sel.add(new Option(n,n)));sel.onchange=()=>{DI=sel.value;draw(1)};
+q.oninput=()=>{F=q.value.toLowerCase();draw(0)};hyd.onclick=()=>m.flyTo([17.385,78.4867],11.5,{duration:1.4});
+sub.textContent=D.length.toLocaleString()+' educational institutions · '+new Set(D.map(d=>d.district)).size+' districts';
+sheetbtn.href=SHEET;draw(0);
+</script>
