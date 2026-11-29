@@ -40,10 +40,10 @@
 const COL={school:'#4f46e5',college:'#0ea5e9',university:'#e11d48',kindergarten:'#f59e0b',other:'#10b981'},LBL={school:'Schools',college:'Colleges',university:'Universities',kindergarten:'Kindergartens',other:'Coaching & other'};
 const SHEET='https://docs.google.com/spreadsheets/d/1fGK8YEy-aM_CgPIPzD5nBmPBDcRvTkh3wNTQndOpPzA/edit';const D=__DATA__;D.forEach((d,i)=>d.row=i+2);D.forEach(d=>{d.k=COL[d.type]&&d.type!=='other'?d.type:'other'});
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const m=L.map('m',{zoomControl:false,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:100,wheelDebounceTime:20}).setView([17.9,79.1],7.4);
+const m=L.map('m',{zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:20,wheelDebounceTime:0,maxZoom:18,zoomAnimation:true}).setView([17.9,79.1],7.4);
 L.control.zoom({position:'bottomright'}).addTo(m);
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
-const mk_=(p,o)=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri · Data © OpenStreetMap contributors',maxZoom:19,keepBuffer:6,...o});
+const mk_=(p,o)=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri · Data © OpenStreetMap contributors',maxZoom:18,maxNativeZoom:16,keepBuffer:6,...o});
 const street=mk_('World_Street_Map').addTo(m),light=mk_('Canvas/World_Light_Gray_Base',{maxZoom:16}),sat=mk_('World_Imagery');
 L.control.layers({'Street':street,'Light':light,'Satellite':sat},null,{position:'bottomright'}).addTo(m);
 const cl=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:55,animate:true,showCoverageOnHover:false,
@@ -63,7 +63,7 @@ let tm;function list_(){clearTimeout(tm);tm=setTimeout(()=>{const b=m.getBounds(
  cnt.innerHTML=`<span><b>${v.length}</b> in view</span><span>${all.length} total · zoom ${m.getZoom().toFixed(1)}</span>`;
  v.sort((a,b)=>(!!b.image-!!a.image)||(!!b.phone-!!a.phone));list.innerHTML='';
  v.slice(0,200).forEach(d=>{const e=document.createElement('div');e.className='it';e.innerHTML=`${d.image?`<img src="${esc(d.image)}" onerror="this.outerHTML='<i class=dot style=background:${COL[d.k]}></i>'">`:`<i class=dot style="background:${COL[d.k]}"></i>`}<div><b>${esc(d.name)}</b><span>${LBL[d.k]} · ${esc(d.district)}</span></div>`;
-  e.onclick=()=>{m.flyTo([d.lat,d.lon],Math.max(m.getZoom(),16.5),{duration:1.1});show(d)};e.onmouseenter=()=>mk.get(d).openTooltip&&0;list.appendChild(e)});
+  e.onclick=()=>{m.flyTo([d.lat,d.lon],Math.max(m.getZoom(),16),{duration:1.1});show(d)};e.onmouseenter=()=>mk.get(d).openTooltip&&0;list.appendChild(e)});
  if(v.length>200){const e=document.createElement('div');e.className='it';e.innerHTML='<span>Zoom in to see the other '+(v.length-200)+'</span>';list.appendChild(e)}},120)}
 m.on('moveend',list_);
 bar.innerHTML=['',...Object.keys(LBL)].map(k=>`<button data-t="${k}" class="${k?'':'on'}">${k?`<i style="background:${COL[k]}"></i>${LBL[k]}`:'All'}</button>`).join('');
