@@ -24,7 +24,7 @@ if os.path.exists('data_enriched.json'):
     assert len(E)==len(rows)
     for r,e in zip(rows,E):
         assert r['name']==e['name']
-        for k in('vemail','vphone','vsrc','photo','photo_src'):
+        for k in('vemail','vphone','vsrc','photo','photo_src','email_c','email_src','email_kind'):
             if k in e: r[k]=e[k]
         if 'photo' in r: r['image']=r['photo']
 json.dump(rows,open('data.json','w'),separators=(',',':'))

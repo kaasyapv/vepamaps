@@ -59,7 +59,7 @@ D.forEach(d=>{const x=L.marker([d.lat,d.lon],{icon:L.divIcon({className:'',html:
  x.on('click',()=>show(d));mk.set(d,x)});
 function show(d){const c=COL[d.k];card.style.setProperty('--c',c);cph.innerHTML=d.image?`<img src="${esc(d.image)}" onerror="this.remove()">`:'🎓';
  const r=(k,v,l)=>v?`<div class=r><span>${k}</span>${l?`<a target=_blank href="${esc(v)}">${esc(v)}</a>`:esc(v)}</div>`:'';
- cbd.innerHTML=`<h2>${esc(d.name)}</h2><div class=tg>${LBL[d.k]} · ${esc(d.district)} district</div>${r('Area',d.city)}${r('Phone ✓',d.vphone)}${r('Email ✓',d.vemail)}${d.vsrc?`<div class=tg style=margin-top:4px>Verified via ${esc(d.vsrc)}</div>`:''}${r('Website',d.website,1)}${r('Coords',d.lat+', '+d.lon)}
+ cbd.innerHTML=`<h2>${esc(d.name)}</h2><div class=tg>${LBL[d.k]} · ${esc(d.district)} district</div>${r('Area',d.city)}${r('Phone ✓',d.vphone)}${d.email_c?`<div class=r><span>Email</span><a href="mailto:${esc(d.email_c)}">${esc(d.email_c)}</a></div><div class=tg style=margin-top:4px>${esc(d.email_kind)} · ${esc(d.email_src)}</div>`:''}${d.vsrc&&d.vphone?`<div class=tg style=margin-top:4px>Phone via ${esc(d.vsrc)}</div>`:''}${r('Website',d.website,1)}${r('Coords',d.lat+', '+d.lon)}
  <div class=go><a class=b target=_blank href="${esc(d.gmaps)}">Reviews &amp; photos</a><a class="b g" target=_blank href="${SHEET}#gid=0&range=A${d.row}">View in spreadsheet</a><a class="b g" target=_blank href="https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}">Directions</a></div>`;card.classList.add('show')}
 x.onclick=()=>card.classList.remove('show');
 function pass(d){return d.name.toLowerCase().includes(F)&&(!T||d.k===T)&&(!DI||d.district===DI)}
