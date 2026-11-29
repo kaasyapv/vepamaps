@@ -8,7 +8,7 @@ DROP=re.compile(r'driving|testing track|martial|karate|taekwondo|kung ?fu|judo|b
     r'\bdance\b|\bmusic\b|natya|sangeet|\btailor|beauty|parlou?r|salon|culinary|cooking|\bfilm\b|pixxel arts|drawing lab|'
     r'\bcricket\b|basket ?ball|football|badminton|\bsports?\b|ground(s)?\b|play ?ground|(?<!& boys )hostel|quarters|bus stop|lobby|auditorium|'
     r'convention|exhibition|cyber ?cafe|desktop|police academy|excise academy|warfare|railway institute|drone|'
-    r'human resources development institute|^hcl$|^arts$|^sk$|^kpr$|^crc$|xyz educational|^educational institution$|(?<!kinder)(?<!kinder )garden')
+    r'human resources development institute|^hcl$|^arts$|^sk$|^kpr$|^crc$|xyz educational|^educational institution$|(?<!kinder)(?<!kinder )garden|rice mill')
 HOSP_OK=re.compile(r'medical college|institute of medical|medical sciences|college')
 def is_study(d):
     n=d['name'].lower().strip()

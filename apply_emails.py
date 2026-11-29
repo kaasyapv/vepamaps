@@ -91,7 +91,7 @@ for m in M:
 import math
 CEN={k:(sum(x['lat'] for x in v)/len(v),sum(x['lon'] for x in v)/len(v)) for k,v in __import__('itertools').groupby(sorted(D,key=lambda x:x['district']),key=lambda x:x['district']) for v in [list(v)]}
 def near2(d): return set(sorted(CEN,key=lambda k:(CEN[k][0]-d['lat'])**2+((CEN[k][1]-d['lon'])*math.cos(math.radians(d['lat'])))**2)[:2])
-def manabadi(d):
+def manabadi(d,byk=byk):
     k=key(d['name']);n=norm(d['name'])
     if not k-{'girls','boys','women'}: return None
     pool={id(m):m for w in k for m in byk.get(w,[])}.values()
@@ -113,6 +113,9 @@ def main():
     MP=H+'/web_lookup/manual_matches.json'
     SF=H+'/web_lookup/search_found.jsonl'
     FOUND={i:json.loads(l) for l in (open(SF) if os.path.exists(SF) else []) for i in json.loads(l)['ids']}
+    GF=H+'/web_lookup/gov_found.jsonl'
+    GOV={json.loads(l)['idx']:json.loads(l) for l in (open(GF) if os.path.exists(GF) else [])}
+    SHORTFREE=re.compile(r'^[a-z]{1,7}@(gmail|yahoo|hotmail)\.')  # e.g. genesis@gmail.com: almost never the school's own inbox
     MANUAL={i:m for m in (json.load(open(MP)) if os.path.exists(MP) else []) for i in m['ids']}
     for i,d in enumerate(D):
         for f in('email_c','email_src','email_kind'): d.pop(f,None)
@@ -126,6 +129,9 @@ def main():
         sib=[s for s in own.get(k,[]) if k and same_area(s['district'],d['district']) and kind(s['name'])==kind(d['name']) and difflib.SequenceMatcher(None,norm(s['name']),norm(d['name'])).ratio()>=0.75]
         if sib:
             d['email_c'],d['email_src'],d['email_kind']=sib[0]['vemail'],'same institution as "'+sib[0]['name']+'" ('+sib[0].get('vsrc','')+')','Institution (official website)';n['campus']+=1;continue
+        g=GOV.get(i)
+        if g and not SHORTFREE.match(g['email']) and MXok(g['email']):
+            d['email_c'],d['email_src'],d['email_kind']=g['email'],g['src'],g['kind'];n['gov']+=1;continue
         m=manabadi(d)
         if m and MXok(m['email']):
             d['email_c'],d['email_src'],d['email_kind']=m['email'],m['src']+' (listed as "'+m['raw']+'")','Institution (directory listing)';n['manabadi']+=1;continue
