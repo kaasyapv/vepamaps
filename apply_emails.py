@@ -5,7 +5,7 @@ import json,re,csv,difflib,collections,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import enrich as e
 H=os.path.dirname(os.path.abspath(__file__))
-D=json.load(open(H+'/data.json'))
+D=json.load(open(H+'/data_all.json'))
 DEO={'Mahabubnagar':'deo_mbnr@yahoo.co.in','Wanaparthy':'deowanaparthy@gmail.com','Nagarkurnool':'deongkl40@gmail.com','Jogulamba Gadwal':'deogadwal@gmail.com','Narayanpet':'deonrpt@gmail.com','Rangareddy':'deo.rrd@gmail.com','Medchal-Malkajgiri':'deo.medchal@gmail.com','Vikarabad':'deo.vikarabad@gmail.com','Hyderabad':'deo_hydbad@yahoo.co.in','Medak':'deomedak2016@gmail.com','Sangareddy':'deosangareddy@gmail.com','Siddipet':'deosiddipet@gmail.com','Nizamabad':'deo_nzb@yahoo.co.in','Kamareddy':'deokamareddy@gmail.com','Adilabad':'deo_adb@yahoo.co.in','Nirmal':'deonirmal2016@gmail.com','Kumuram Bheem Asifabad':'deokumrambheem@gmail.com','Mancherial':'deomncl@gmail.com','Karimnagar':'deo.karimnagar@yahoo.com','Rajanna Sircilla':'deosiricilla@gmail.com','Jagtial':'deojagtial123@gmail.com','Peddapalli':'deopeddapalli@gmail.com','Warangal':'deowglrural@gmail.com','Jangaon':'deojangaon@gmail.com','Jayashankar Bhupalpally':'deojayshankar@gmail.com','Mulugu':'deomulugu@gmail.com','Mahabubabad':'deomahbad@gmail.com','Khammam':'deo_khm@yahoo.co.in','Bhadradri Kothagudem':'deobhadradri@gmail.com','Nalgonda':'deo_nlg@yahoo.co.in','Suryapet':'deo_spt@yahoo.com','Yadadri Bhuvanagiri':'deo_ydd@yahoo.com'}
 DEO_SRC='https://schooledu.telangana.gov.in/ISMS/contactus.do'
 # group head offices, each address read off the group's own site on 2026-11-29
@@ -191,14 +191,16 @@ def main():
         elif d['district'] in DEO: d['email_c'],d['email_src'],d['email_kind']=DEO[d['district']],DEO_SRC+' (District Educational Officer, '+d['district']+')','District Education Office (no institution email found)'
         if d.get('email_c'): n['fallback']+=1;n['none']-=1
     json.dump(D,open(H+'/data_enriched.json','w'),separators=(',',':'))
+    from study import is_study
+    S=[d for d in D if is_study(d)]
     with open(H+'/verified_directory.csv','w',newline='',encoding='utf-8') as f:
         w=csv.writer(f);w.writerow(['Institution','Type','District','Email','Email type','Email source','Verified phone','Website','Google Maps'])
-        for d in sorted(D,key=lambda d:(d.get('email_kind','~'),d['district'],d['name'])):
+        for d in sorted(S,key=lambda d:(d.get('email_kind','~'),d['district'],d['name'])):
             w.writerow([d['name'],d['type'],d['district'],d.get('email_c',''),d.get('email_kind',''),d.get('email_src',''),d.get('vphone',''),d['website'],d['gmaps']])
     q=lambda x:str(x).replace('"','""')
     with open(H+'/sheet_import.csv','w',newline='',encoding='utf-8') as f:  # same row order and columns A-L as the Google Sheet, plus M
         w=csv.writer(f);w.writerow(['Institution','Type','District (nearest HQ, approx.)','Email','Verified phone','Email source','Website','Photo','Google Maps (reviews & photos)','Directions','Latitude','Longitude','Email type'])
-        for d in D:
+        for d in S:
             w.writerow([d['name'],d['type'],d['district'],d.get('email_c',''),d.get('vphone',''),d.get('email_src',''),d['website'],
               f'=IMAGE("{q(d["image"])}")' if d.get('image') else '',f'=HYPERLINK("{q(d["gmaps"])}","Open in Google Maps")',
               f'=HYPERLINK("https://www.google.com/maps/dir/?api=1&destination={d["lat"]},{d["lon"]}","Directions")',d['lat'],d['lon'],d.get('email_kind','')])

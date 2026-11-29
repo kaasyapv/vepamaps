@@ -27,6 +27,9 @@ if os.path.exists('data_enriched.json'):
         for k in('vemail','vphone','vsrc','photo','photo_src','email_c','email_src','email_kind'):
             if k in e: r[k]=e[k]
         if 'photo' in r: r['image']=r['photo']
+json.dump(rows,open('data_all.json','w'),separators=(',',':'))  # full list; apply_emails indexes into this
+from study import is_study
+rows=[r for r in rows if is_study(r)]
 json.dump(rows,open('data.json','w'),separators=(',',':'))
 w=csv.DictWriter(open('institutions.csv','w',newline='',encoding='utf-8'),fieldnames=list(dict.fromkeys(k for r in rows for k in r)));w.writeheader();w.writerows(rows)
 html=open('template.html').read().replace('__DATA__',json.dumps(rows,separators=(',',':')))
