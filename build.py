@@ -18,7 +18,16 @@ for e in d:
     seen.add(k)
     rows.append(dict(name=n,district=dist(la,lo),type=t.get('amenity') or t.get('office') or t.get('building') or t.get('education'),city=city,lat=round(la,6),lon=round(lo,6),email=g('email','contact:email'),phone=g('phone','contact:phone'),website=g('website','contact:website'),image=img if img.startswith('http') else '',
       gmaps='https://www.google.com/maps/search/?api=1&query='+u.quote(f'{n} {city} Telangana')+f'&query_place_id=&center={la},{lo}'))
+import os
+if os.path.exists('data_enriched.json'):
+    E=json.load(open('data_enriched.json'))
+    assert len(E)==len(rows)
+    for r,e in zip(rows,E):
+        assert r['name']==e['name']
+        for k in('vemail','vphone','vsrc','photo','photo_src'):
+            if k in e: r[k]=e[k]
+        if 'photo' in r: r['image']=r['photo']
 json.dump(rows,open('data.json','w'),separators=(',',':'))
-w=csv.DictWriter(open('institutions.csv','w',newline='',encoding='utf-8'),fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+w=csv.DictWriter(open('institutions.csv','w',newline='',encoding='utf-8'),fieldnames=list(dict.fromkeys(k for r in rows for k in r)));w.writeheader();w.writerows(rows)
 html=open('template.html').read().replace('__DATA__',json.dumps(rows,separators=(',',':')))
 open('index.html','w').write(html);print(len(rows))

@@ -1,3 +1,5 @@
 sheet.tsv
 q.txt
 .DS_Store
+data_enriched.json
+enrich.log
