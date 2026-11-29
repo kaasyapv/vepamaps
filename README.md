@@ -12,5 +12,8 @@ Every row carries an email with an `email_kind` label saying how close it gets t
 - **Parent campus / Group head office**: the parent university or chain office.
 - **District Education Office (not the school)**: schools with no published address, routed to the district DEO (from schooledu.telangana.gov.in).
 - **Intermediate Board (not the college)**: junior colleges with no published address, routed to the TGBIE helpdesk.
+- **Affiliating university (not the college)**: colleges with no published address, routed to the registrar of the affiliating university (JNTUH for engineering/pharmacy, Kaloji for medical, else the district's state university).
+- **Technical Education Board (not the college)**: polytechnics, routed to SBTET.
+- **District Education Office (no institution email found)**: coaching centres and unidentifiable entries, routed to the district DEO.
 
-`apply_emails.py` builds this from `web_lookup/` (Manabadi crawl, manual matches, web-search finds). All addresses are MX-checked. Rows left blank had no address that could be matched safely.
+`apply_emails.py` builds this from `web_lookup/` (Manabadi crawl, manual matches, web-search finds). All addresses are MX-checked. Every row has an email; filter on the email type to separate direct addresses from forwarding offices.

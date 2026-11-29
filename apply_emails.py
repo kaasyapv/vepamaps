@@ -156,6 +156,40 @@ def main():
     for d in D:
         if not d.get('email_c') and re.search(r'junior|\bjr\b|intermediate',norm(d['name'])):
             d['email_c'],d['email_src'],d['email_kind']='helpdesk-ie@telangana.gov.in','https://acadtsbie.cgg.gov.in (TGBIE helpdesk)','Intermediate Board (not the college)';n['tgbie']+=1;n['none']-=1
+    # fourth pass: everything still empty gets the closest body that can forward it, labelled as such
+    NAMED=[(r'tifr','director@tifrh.res.in','https://www.tifrh.res.in (office order)','Institution (official website)'),
+      (r'national remote sensing|\bnrsc\b','feedback@nrsc.gov.in','https://www.nrsc.gov.in/nrscnew/OT_contact.php','Institution (official website)'),
+      (r'jamia nizamia','fatwajamianizamia@yahoo.com','https://jamianizamia.org/hostel-en.php','Institution (official website)'),
+      (r'naresh ?it\b|naresh i tech','info@nareshit.com','https://www.manabadi.co.in/T/83/AddReview.aspx','Institution (directory listing)'),
+      (r'holy mary','principalhitscoe@gmail.com','https://www.manabadi.co.in/C/1673/Holy-Mary-Inst.-of-Technology-','Group head office'),
+      (r'^ku college|kakatiya','registrar@kakatiya.ac.in','https://kakatiya.ac.in/web/notifications/1729_Scan 18 Sep 2019(1).pdf','Affiliating university (not the college)'),
+      (r'jntu|j i hub|directorate of university exam|examination branch|exam branch|alumni affairs','pa2registrar@jntuh.ac.in','https://jntuh.ac.in/registrar','Parent campus (nearest institution)')]
+    UNIV={'registrar@osmania.ac.in':('https://osmania.ac.in/registrar.php','Hyderabad Rangareddy Medchal-Malkajgiri Vikarabad Sangareddy Medak Siddipet'),
+      'registrar@kakatiya.ac.in':('https://kakatiya.ac.in/web/notifications/1729_Scan 18 Sep 2019(1).pdf','Warangal Hanumakonda Jangaon Jayashankar_Bhupalpally Mulugu Mahabubabad Khammam Bhadradri_Kothagudem Adilabad Nirmal Mancherial Kumuram_Bheem_Asifabad'),
+      'registrarsatavahana@gmail.com':('https://satavahana.ac.in/','Karimnagar Peddapalli Jagtial Rajanna_Sircilla'),
+      'registrarmgu2007@gmail.com':('https://mguniversity.ac.in/','Nalgonda Suryapet Yadadri_Bhuvanagiri'),
+      'registrar@telanganauniversity.ac.in':('https://www.telanganauniversity.ac.in/','Nizamabad Kamareddy'),
+      'registrar@palamuruuniversity.ac.in':('https://www.notopedia.com/college-details/11347/Palamuru-University,-Mahbubnagar-A-State-University-','Mahabubnagar Wanaparthy Nagarkurnool Jogulamba_Gadwal Narayanpet')}
+    UOF={dd.replace('_',' '):(e,s) for e,(s,ds) in UNIV.items() for dd in ds.split()}
+    KIDS=re.compile(r'kid|montessori|shis[hu]u|vidyalay|vidya ?(mandir|niketan|nikethan)|vidyalam|\bawc\b|play ?school|little|florets|telugu medium|madr[a]?sa|hostel|welfare|tswreis|student home')
+    own=[x for x in D if (x.get('email_kind') or '').startswith('Institution')]
+    for d in D:
+        if d.get('email_c'): continue
+        nm=norm(d['name']);k=kind(d['name'])
+        hit=next((h for h in NAMED if re.search(h[0],nm)),None)
+        if hit: d['email_c'],d['email_src'],d['email_kind']=hit[1],hit[2],hit[3]
+        elif BUILDING.search(d['name'].lower()) or re.search(r'\bblock\b|department|library|centre|center|bhavan|lobby|ground',nm):
+            b=min(own,key=lambda x:(x['lat']-d['lat'])**2+((x['lon']-d['lon'])*math.cos(math.radians(d['lat'])))**2)
+            m=111000*math.hypot(b['lat']-d['lat'],(b['lon']-d['lon'])*math.cos(math.radians(d['lat'])))
+            if m<=400: d['email_c'],d['email_src'],d['email_kind']=b['email_c'],f'nearest institution "{b["name"]}", {int(m)} m away ({b["email_src"]})','Parent campus (nearest institution)'
+        if d.get('email_c'): pass
+        elif KIDS.search(nm) and d['district'] in DEO: d['email_c'],d['email_src'],d['email_kind']=DEO[d['district']],DEO_SRC+' (District Educational Officer, '+d['district']+')','District Education Office (not the school)'
+        elif k in ('engineering','pharmacy','mgmt'): d['email_c'],d['email_src'],d['email_kind']='pa2registrar@jntuh.ac.in','https://jntuh.ac.in/registrar','Affiliating university (not the college)'
+        elif k=='medical': d['email_c'],d['email_src'],d['email_kind']='helpdesk.knruhs@gmail.com','https://knruhs.telangana.gov.in/','Affiliating university (not the college)'
+        elif k=='poly' or 'polytechnic' in nm: d['email_c'],d['email_src'],d['email_kind']='admin.sbtet@gmail.com','https://www.indiastudychannel.com/universities/1388-state-board-of-technical-education-and-training','Technical Education Board (not the college)'
+        elif (d['type'] in ('college','university') or k) and d['district'] in UOF: d['email_c'],(s,_)=UOF[d['district']],UNIV[UOF[d['district']][0]];d['email_c']=d['email_c'][0];d['email_src'],d['email_kind']=s,'Affiliating university (not the college)'
+        elif d['district'] in DEO: d['email_c'],d['email_src'],d['email_kind']=DEO[d['district']],DEO_SRC+' (District Educational Officer, '+d['district']+')','District Education Office (no institution email found)'
+        if d.get('email_c'): n['fallback']+=1;n['none']-=1
     json.dump(D,open(H+'/data_enriched.json','w'),separators=(',',':'))
     with open(H+'/verified_directory.csv','w',newline='',encoding='utf-8') as f:
         w=csv.writer(f);w.writerow(['Institution','Type','District','Email','Email type','Email source','Verified phone','Website','Google Maps'])
